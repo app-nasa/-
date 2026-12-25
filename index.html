@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10162a"><title>اختبر معلوماتك</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#10162a,#211b42);color:#fff;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:22px 17px 40px}.brand{text-align:center;padding:26px 10px 20px}.logo{font-size:42px}.brand h1{margin:8px 0;color:#ffd36a;font-size:28px}.brand p{color:#c5c9da;margin:6px}
+.panel{background:#1c2540;border:1px solid #394467;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 12px 30px #0003}
+h2{margin:0 0 12px;font-size:21px}.muted{color:#b9c2d9;font-size:14px;line-height:1.7}
+button{font:inherit;border:0;border-radius:14px;padding:15px 12px;cursor:pointer;font-weight:bold}
+.primary{background:#ffd36a;color:#24213a;width:100%;margin-top:10px}.category{background:#293553;color:#fff;width:100%;margin:7px 0;text-align:right;border:1px solid #465477}.category small{display:block;color:#c5cde0;font-weight:normal;margin-top:4px}
+.stats{display:flex;justify-content:space-between;color:#e7d7a5;font-size:14px;margin-bottom:12px}.bar{height:8px;background:#394467;border-radius:20px;overflow:hidden;margin:10px 0 18px}.fill{height:100%;background:#ffd36a;width:0;transition:.2s}
+.answer{display:block;width:100%;margin:9px 0;background:#293553;color:white;text-align:right;border:1px solid #485778}.answer:disabled{opacity:1}.correct{background:#176b51}.wrong{background:#8a3547}.hidden{display:none}.center{text-align:center}.score{font-size:48px;color:#ffd36a;font-weight:bold}.footer{text-align:center;color:#9da8c3;font-size:12px;padding:20px}
+</style></head><body><main>
+<header class="brand"><div class="logo">🧠</div><h1>اختبر معلوماتك</h1><p>تحدّي ذكاءك… وتعلّم معلومة جديدة كل يوم</p></header>
+<section id="home" class="panel"><h2>اختر مجال التحدي</h2><p class="muted">أسئلة متنوعة، ثلاث درجات صعوبة، ونتيجة فورية. اللعبة تعمل دون إنترنت.</p>
+<button class="category" onclick="start('عام')">🌍 معلومات عامة <small>علوم وجغرافيا وثقافة</small></button>
+<button class="category" onclick="start('تاريخ')">🏛️ تاريخ <small>حضارات وأحداث وشخصيات</small></button>
+<button class="category" onclick="start('رياضة')">⚽ رياضة <small>قوانين ومعلومات رياضية</small></button>
+<button class="category" onclick="start('دين')">📚 معلومات دينية عامة <small>أسئلة ثقافية إسلامية</small></button>
+<div style="margin-top:16px"><label class="muted">مستوى الصعوبة</label><select id="level" style="width:100%;padding:13px;border-radius:12px;margin-top:7px;background:#293553;color:white;border:1px solid #465477"><option value="سهل">سهل</option><option value="متوسط">متوسط</option><option value="صعب">صعب</option></select></div></section>
+<section id="quiz" class="panel hidden"><div class="stats"><span id="count"></span><span id="timer">⏱ 20</span><span id="points">⭐ 0</span></div><div class="bar"><div id="fill" class="fill"></div></div><h2 id="question"></h2><div id="answers"></div><p id="feedback" class="muted"></p><button id="next" class="primary hidden" onclick="nextQ()">السؤال التالي</button></section>
+<section id="result" class="panel center hidden"><div style="font-size:42px">🏆</div><h2>انتهى التحدي!</h2><div class="score" id="finalScore">0</div><p id="summary" class="muted"></p><button class="primary" onclick="again()">العب مرة أخرى</button><button class="category" onclick="home()">العودة للرئيسية</button></section>
+<div class="footer">اختبر معلوماتك • إصدار 1.0</div></main>
+<script>
+const bank=[
+['عام','سهل','ما عاصمة مصر؟',['القاهرة','الإسكندرية','الأقصر','أسوان'],0],
+['عام','سهل','كم عدد ألوان قوس قزح التقليدية؟',['خمسة','ستة','سبعة','ثمانية'],2],
+['عام','سهل','ما الكوكب المعروف بالكوكب الأحمر؟',['الزهرة','المريخ','زحل','عطارد'],1],
+['عام','متوسط','ما أكبر محيط على الأرض؟',['الأطلسي','الهندي','الهادئ','المتجمد الشمالي'],2],
+['عام','متوسط','ما الغاز الذي تمتصه النباتات في البناء الضوئي؟',['الأكسجين','ثاني أكسيد الكربون','النيتروجين','الهيدروجين'],1],
+['عام','صعب','ما وحدة قياس شدة التيار الكهربائي؟',['الفولت','الأوم','الأمبير','الواط'],2],
+['تاريخ','سهل','في أي دولة تقع الأهرامات؟',['العراق','مصر','اليونان','المغرب'],1],
+['تاريخ','متوسط','ما الحضارة التي اشتهرت بالكتابة المسمارية؟',['السومرية','الرومانية','الإغريقية','الفينيقية'],0],
+['تاريخ','صعب','في أي عام انتهت الحرب العالمية الثانية؟',['1943','1944','1945','1946'],2],
+['رياضة','سهل','كم لاعبًا يشارك من فريق واحد في كرة القدم داخل الملعب؟',['9','10','11','12'],2],
+['رياضة','متوسط','كم عدد الحلقات في شعار الألعاب الأولمبية؟',['أربع','خمس','ست','سبع'],1],
+['رياضة','صعب','ما الدولة التي استضافت أول كأس عالم لكرة القدم عام 1930؟',['البرازيل','إيطاليا','الأوروغواي','فرنسا'],2],
+['دين','سهل','كم عدد أركان الإسلام؟',['أربعة','خمسة','ستة','سبعة'],1],
+['دين','متوسط','ما السورة التي تُسمى قلب القرآن؟',['البقرة','يس','الرحمن','الملك'],1],
+['دين','صعب','كم عدد أجزاء القرآن الكريم؟',['20','25','30','40'],2]
+];
+let questions=[],idx=0,score=0,tick=null,remaining=20,locked=false,category='';
+function start(cat){category=cat;let lvl=document.getElementById('level').value;questions=bank.filter(q=>q[0]===cat&&q[1]===lvl);if(questions.length<3)questions=bank.filter(q=>q[0]===cat);questions=[...questions].sort(()=>Math.random()-.5).slice(0,5);idx=0;score=0;show('quiz');render()}
+function show(id){['home','quiz','result'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+function render(){locked=false;remaining=20;let q=questions[idx];document.getElementById('count').textContent=`السؤال ${idx+1} من ${questions.length}`;document.getElementById('points').textContent='⭐ '+score;document.getElementById('question').textContent=q[2];document.getElementById('feedback').textContent='';document.getElementById('next').classList.add('hidden');document.getElementById('fill').style.width=(idx/questions.length*100)+'%';let a=document.getElementById('answers');a.innerHTML='';q[3].forEach((v,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>answer(i);a.appendChild(b)});clock()}
+function clock(){clearInterval(tick);document.getElementById('timer').textContent='⏱ '+remaining;tick=setInterval(()=>{remaining--;document.getElementById('timer').textContent='⏱ '+remaining;if(remaining<=0){clearInterval(tick);answer(-1)}},1000)}
+function answer(n){if(locked)return;locked=true;clearInterval(tick);let q=questions[idx],bs=[...document.querySelectorAll('.answer')];bs.forEach((b,i)=>{b.disabled=true;if(i===q[4])b.classList.add('correct');else if(i===n)b.classList.add('wrong')});if(n===q[4]){score+=10;document.getElementById('feedback').textContent='إجابة صحيحة! أحسنت 👏'}else document.getElementById('feedback').textContent='ليست الإجابة الصحيحة. الإجابة: '+q[3][q[4]];document.getElementById('points').textContent='⭐ '+score;document.getElementById('next').classList.remove('hidden');document.getElementById('next').textContent=idx===questions.length-1?'عرض النتيجة':'السؤال التالي'}
+function nextQ(){idx++;if(idx>=questions.length){clearInterval(tick);show('result');document.getElementById('finalScore').textContent=score+' نقطة';document.getElementById('summary').textContent=`أجبت عن ${score/10} من ${questions.length} إجابات صحيحة. ${score>=40?'أداء رائع!':score>=20?'بداية جيدة، واصل التعلّم!':'حاول مرة أخرى وستتحسن!'}`;return}render()}
+function again(){start(category)}function home(){clearInterval(tick);show('home')}
+</script></body></html>
